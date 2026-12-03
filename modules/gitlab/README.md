@@ -1,8 +1,8 @@
 # GitLab OIDC
 
-Configures the GitLab OIDC provider in AWS and IAM roles that GitLab CI/CD jobs can assume.
+Creates an OIDC provider and IAM roles in AWS that GitLab CI/CD jobs can assume.
 
-## Customized `sub` claim
+## Using a customised `sub` claim
 
 By default GitLab issues ID tokens with a `sub` claim in this format:
 
@@ -10,16 +10,7 @@ By default GitLab issues ID tokens with a `sub` claim in this format:
 project_path:{group}/{project}:ref_type:{type}:ref:{branch_name}
 ```
 
-A project can change this with the `ci_id_token_sub_claim_components` attribute of the [projects API](https://docs.gitlab.com/api/projects/#update-a-project), for example to bind the trust policy to the immutable project ID:
-
-```shell
-curl --request PUT --header "PRIVATE-TOKEN: <token>" \
-  --header "Content-Type: application/json" \
-  --data '{"ci_id_token_sub_claim_components": ["project_id", "ref_type", "ref"]}' \
-  "https://gitlab.com/api/v4/projects/<id>"
-```
-
-The `sub` claim then becomes `project_id:{id}:ref_type:{type}:ref:{branch_name}`.
+A project can change this with the `ci_id_token_sub_claim_components` attribute of the [projects API](https://docs.gitlab.com/api/projects/#update-a-project), for example when binding the trust policy to the immutable project ID, the `sub` claim then becomes `project_id:{id}:ref_type:{type}:ref:{branch_name}`.
 
 Align the module with that setting using `sub_claim_components`, either for the whole module or per subject filter. A subject filter may only set the components in its list and must set the first (project) component; components it leaves out match any value. Values may contain `*` wildcards.
 
